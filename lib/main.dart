@@ -4,15 +4,53 @@ void main() {
   runApp(const PromKaiApp());
 }
 
+Widget promKaiLogo({
+  double size = 50,
+  Color borderColor = Colors.black,
+}) {
+  return Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: Border.all(color: borderColor, width: 2),
+      color: Colors.white,
+    ),
+    child: ClipOval(
+      child: Image.asset(
+        'web/icons/karbkarb.jpg',
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) =>
+            Icon(Icons.fastfood, size: size * 0.8),
+      ),
+    ),
+  );
+}
 
 // ==========================================
 // 0. ส่วนเก็บข้อมูลตะกร้า (Cart Data)
 // ==========================================
 class CartData {
-  static List<Map<String, String>> items = [];
+  static List<Map<String, dynamic>> items = [];
 
-  static void addItem(String name, String detail) {
-    items.add({"name": name, "detail": detail});
+  static void addItem({
+    required String name,
+    required int price,
+    required List<String> options,
+  }) {
+    items.add({
+      "name": name,
+      "price": price,
+      "options": options,
+    });
+  }
+
+  static int totalPrice() {
+    int total = 0;
+    for (var item in items) {
+      total += item["price"] as int;
+    }
+    return total;
   }
 
   static void clear() {
@@ -31,7 +69,7 @@ class PromKaiApp extends StatelessWidget {
       // ==================================================================
       // ส่วนตั้งค่าธีมหลัก (แก้ไขตรงนี้เพื่อให้แถบบนเป็นสีเหลือง)
       // ==================================================================
-       theme: ThemeData(
+      theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFFFFDE7),
         appBarTheme: const AppBarTheme(
@@ -59,8 +97,6 @@ class PromKaiApp extends StatelessWidget {
         '/screen4': (context) => const Screen4LogIn(),
         '/screen5': (context) => const Screen5Main(),
         '/screen6': (context) => const Screen6Search(),
-        '/screen7': (context) => const Screen7MenuDetail(),
-        '/screen8': (context) => const Screen8Customize(),
         '/screenCart': (context) => const ScreenCartList(),
         '/screen9': (context) => const Screen9OrderType(),
         '/screen10': (context) => const Screen10StoreQueue(),
@@ -88,16 +124,42 @@ class Screen1Logo extends StatelessWidget {
         onTap: () => Navigator.pushNamed(context, '/screen2'),
         child: Center(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: const [
-              Icon(Icons.restaurant, size: 120, color: Colors.brown),
-              SizedBox(height: 20),
-              Text("PROM KAI",
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-              Text("Fried Chicken",
-                  style: TextStyle(fontStyle: FontStyle.italic)),
-            ],
-          ),
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Container(
+      width: 200,
+      height: 200,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(width: 3, color: Colors.black),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Image.asset(
+          'web/icons/karbkarb.jpg',
+          fit: BoxFit.cover,
+        ),
+      ),
+    ),
+    const SizedBox(height: 20),
+    const Text(
+      "ก๊าบ-ก๊าบ",
+      style: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    const Text(
+      "Fried Chicken",
+      style: TextStyle(
+        fontSize: 16,
+        fontStyle: FontStyle.italic,
+      ),
+    ),
+  ],
+),
+
         ),
       ),
     );
@@ -124,24 +186,35 @@ class Screen2RegLog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircleAvatar(radius: 30, backgroundColor: Colors.white,
-               child: Icon(Icons.restaurant, size: 50, color: Colors.black)),
+              CircleAvatar(
+  radius: 30,
+  backgroundColor: Colors.white,
+  child: promKaiLogo(size: 50),
+),
+
+                  
               const SizedBox(height: 30),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(side: const BorderSide(width: 2, color: Colors.black)),
+                  style: OutlinedButton.styleFrom(
+                      side: const BorderSide(width: 2, color: Colors.black)),
                   onPressed: () => Navigator.pushNamed(context, '/screen4'),
-                  child: const Text("LOG IN", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                  child: const Text("LOG IN",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.bold)),
                 ),
               ),
               const SizedBox(height: 15),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(side: const BorderSide(width: 2, color: Colors.black)),
+                  style: OutlinedButton.styleFrom(
+                      side: const BorderSide(width: 2, color: Colors.black)),
                   onPressed: () => Navigator.pushNamed(context, '/screen3'),
-                  child: const Text("SIGN UP", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                  child: const Text("SIGN UP",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -170,11 +243,13 @@ class Screen3SignUp extends StatelessWidget {
             const SizedBox(height: 10),
             const TextField(decoration: InputDecoration(labelText: "Password")),
             const SizedBox(height: 10),
-            const TextField(decoration: InputDecoration(labelText: "Confirm Pass")),
+            const TextField(
+                decoration: InputDecoration(labelText: "Confirm Pass")),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black, foregroundColor: Colors.white),
               child: const Text("Submit"),
             )
           ],
@@ -199,16 +274,22 @@ class Screen4LogIn extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircleAvatar(radius: 30, backgroundColor: Colors.white, child: Icon(Icons.restaurant, size: 50, color: Colors.black)),
-            
+            CircleAvatar(
+  radius: 30,
+  backgroundColor: Colors.white,
+  child: promKaiLogo(size: 50),
+),
+
             const SizedBox(height: 20),
             const TextField(decoration: InputDecoration(labelText: "Username")),
             const SizedBox(height: 10),
             const TextField(decoration: InputDecoration(labelText: "Password")),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () => Navigator.pushReplacementNamed(context, '/screen5'),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+              onPressed: () =>
+                  Navigator.pushReplacementNamed(context, '/screen5'),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black, foregroundColor: Colors.white),
               child: const Text("Submit"),
             )
           ],
@@ -234,60 +315,70 @@ class _Screen5MainState extends State<Screen5Main> {
     return Scaffold(
       appBar: AppBar(
         // title: Row(...) // เอา Row ออกเพื่อให้ title อยู่ตรงกลางตาม theme
-        title: const Text("ร้านก๊าบ-ก๊าบ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
-        leading: const Padding(
-          padding: EdgeInsets.all(8.0),
-          child: Icon(Icons.restaurant, color: Colors.white, size: 35), // ไอคอนไก่สีขาว
-        ),
+        title: const Text("ร้านก๊าบ-ก๊าบ",
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
+        leading: Padding(
+  padding: const EdgeInsets.all(8.0),
+  child: promKaiLogo(size: 35, borderColor: Colors.white),
+),
+
         actions: [
           GestureDetector(
             onTap: () {
               showDialog(
-                context: context, 
-                builder: (context) => AlertDialog(
-                  title: const Text("ข้อมูลผู้ใช้"),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.account_circle, size: 60, color: Colors.green),
-                      SizedBox(height: 10),
-                      Text("ชื่อ: User", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                      Text("สถานะ: สมาชิกทั่วไป"),
-                    ],
-                  ),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(context), child: const Text("ปิด")),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pushReplacementNamed(context, '/screen2');
-                      }, 
-                      child: const Text("ออกจากระบบ", style: TextStyle(color: Colors.red))
-                    ),
-                  ],
-                )
-              );
+                  context: context,
+                  builder: (context) => AlertDialog(
+                        title: const Text("ข้อมูลผู้ใช้"),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.account_circle,
+                                size: 60, color: Colors.green),
+                            SizedBox(height: 10),
+                            Text("ชื่อ: User",
+                                style: TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                            Text("สถานะ: สมาชิกทั่วไป"),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text("ปิด")),
+                          TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                Navigator.pushReplacementNamed(
+                                    context, '/screen2');
+                              },
+                              child: const Text("ออกจากระบบ",
+                                  style: TextStyle(color: Colors.red))),
+                        ],
+                      ));
             },
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 10),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: Colors.white, // เปลี่ยนพื้นหลังป้ายชื่อเป็นสีขาวให้เด่นบนพื้นเหลือง
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.green, width: 2)
-              ),
+                  color: Colors
+                      .white, // เปลี่ยนพื้นหลังป้ายชื่อเป็นสีขาวให้เด่นบนพื้นเหลือง
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.green, width: 2)),
               child: Row(
                 children: const [
                   Icon(Icons.person, size: 18, color: Colors.green),
                   SizedBox(width: 5),
-                  Text("User", style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                  Text("User",
+                      style: TextStyle(
+                          color: Colors.green, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
           ),
           const SizedBox(width: 5),
           IconButton(
-            icon: const Icon(Icons.notifications_active, color: Colors.black), // ไอคอนกระดิ่งสีดำ
+            icon: const Icon(Icons.notifications_active,
+                color: Colors.black), // ไอคอนกระดิ่งสีดำ
             onPressed: () => Navigator.pushNamed(context, '/screen12'),
           )
         ],
@@ -299,9 +390,16 @@ class _Screen5MainState extends State<Screen5Main> {
             child: GestureDetector(
               onTap: () => Navigator.pushNamed(context, '/screen6'),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                decoration: BoxDecoration(border: Border.all(), borderRadius: BorderRadius.circular(10)),
-                child: Row(children: const [Icon(Icons.search), SizedBox(width: 10), Text("ค้นหาเมนู")]),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                decoration: BoxDecoration(
+                    border: Border.all(),
+                    borderRadius: BorderRadius.circular(10)),
+                child: Row(children: const [
+                  Icon(Icons.search),
+                  SizedBox(width: 10),
+                  Text("ค้นหาเมนู")
+                ]),
               ),
             ),
           ),
@@ -310,20 +408,26 @@ class _Screen5MainState extends State<Screen5Main> {
             height: 120,
             width: double.infinity,
             decoration: BoxDecoration(
-              border: Border.all(width: 2), 
-              borderRadius: BorderRadius.circular(10),
-              color: Colors.orange[50]
-            ),
+                border: Border.all(width: 2),
+                borderRadius: BorderRadius.circular(10),
+                color: Colors.orange[50]),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
-                Text("PROMOTION", style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, fontStyle: FontStyle.italic, color: Colors.red)),
+                Text("PROMOTION",
+                    style: TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                        fontStyle: FontStyle.italic,
+                        color: Colors.red)),
                 Text("ลดกระหน่ำ ซัมเมอร์เซล!", style: TextStyle(fontSize: 16)),
               ],
             ),
           ),
-          
-          const Align(alignment: Alignment.centerLeft, child: Padding(padding: EdgeInsets.all(10), child: Text("เมนูแนะนำ"))),
+          const Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                  padding: EdgeInsets.all(10), child: Text("เมนูแนะนำ"))),
           Expanded(
             child: ListView(
               children: [
@@ -334,26 +438,26 @@ class _Screen5MainState extends State<Screen5Main> {
               ],
             ),
           ),
-          
           GestureDetector(
             onTap: () {
               Navigator.pushNamed(context, '/screenCart').then((_) {
-                 setState(() {});
+                setState(() {});
               });
             },
             child: Container(
               margin: const EdgeInsets.all(10),
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                border: Border.all(width: 2),
-                borderRadius: BorderRadius.circular(10),
-                color: Colors.white
-              ),
+                  border: Border.all(width: 2),
+                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(Icons.shopping_basket),
-                  Text("รายการในตะกร้า ${CartData.items.length}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Text("รายการในตะกร้า ${CartData.items.length}",
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 16)),
                   const Icon(Icons.arrow_forward)
                 ],
               ),
@@ -366,16 +470,29 @@ class _Screen5MainState extends State<Screen5Main> {
 
   Widget _buildMenuItem(BuildContext context, String name, int price) {
     return GestureDetector(
-      onTap: () => Navigator.pushNamed(context, '/screen7'),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => Screen7MenuDetail(
+              menuName: name,
+              menuPrice: price,
+            ),
+          ),
+        );
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(border: Border.all(), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(
+            border: Border.all(), borderRadius: BorderRadius.circular(10)),
         child: Row(
           children: [
             Container(width: 50, height: 50, color: Colors.grey[300]),
             const SizedBox(width: 10),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name), Text("ราคา $price ฿")]),
+            Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(name), Text("ราคา $price ฿")]),
             const Spacer(),
             const Icon(Icons.add_circle_outline)
           ],
@@ -447,9 +564,8 @@ class _Screen6SearchState extends State<Screen6Search> {
             child: TextField(
               onChanged: (value) => _runFilter(value),
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: "พิมพ์ชื่อเมนู (เช่น ไก่, วิงซ์)..."
-              ),
+                  prefixIcon: Icon(Icons.search),
+                  hintText: "พิมพ์ชื่อเมนู (เช่น ไก่, วิงซ์)..."),
             ),
           ),
           Expanded(
@@ -460,15 +576,29 @@ class _Screen6SearchState extends State<Screen6Search> {
                       children: [
                         ListTile(
                           title: Text(_foundMenu[index]['name']),
-                          subtitle: Text("ราคา ${_foundMenu[index]['price']} ฿"),
-                          onTap: () => Navigator.pushNamed(context, '/screen7'),
-                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                          subtitle:
+                              Text("ราคา ${_foundMenu[index]['price']} ฿"),
+                          trailing:
+                              const Icon(Icons.arrow_forward_ios, size: 16),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => Screen7MenuDetail(
+                                  menuName: _foundMenu[index]['name'],
+                                  menuPrice: _foundMenu[index]['price'],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         const Divider(thickness: 1),
                       ],
                     ),
                   )
-                : const Center(child: Text('ไม่พบเมนูที่ค้นหา', style: TextStyle(fontSize: 20))),
+                : const Center(
+                    child: Text('ไม่พบเมนูที่ค้นหา',
+                        style: TextStyle(fontSize: 20))),
           ),
         ],
       ),
@@ -480,7 +610,14 @@ class _Screen6SearchState extends State<Screen6Search> {
 // หน้า 7: Menu Detail
 // ------------------------------------------------------------------
 class Screen7MenuDetail extends StatelessWidget {
-  const Screen7MenuDetail({super.key});
+  final String menuName;
+  final int menuPrice;
+
+  const Screen7MenuDetail({
+    super.key,
+    required this.menuName,
+    required this.menuPrice,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -491,32 +628,32 @@ class Screen7MenuDetail extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(height: 200, width: double.infinity, decoration: BoxDecoration(border: Border.all(width: 2)), child: const Center(child: Text("รูปเมนู"))),
-            const SizedBox(height: 20),
-            const Text("ไก่ทอด xx ฿", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            
-            const SizedBox(height: 15),
-            const Text("รายละเอียดของไก่:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             Container(
+              height: 200,
               width: double.infinity,
-              margin: const EdgeInsets.only(top: 5),
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                border: Border.all(color: Colors.grey),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Text(
-                "ไก่ทอดกรอบสูตรพิเศษ หมักด้วยเครื่องเทศนานาชนิด \nกรอบนอกนุ่มใน เสิร์ฟพร้อมซอสรสเด็ด!",
-                style: TextStyle(fontSize: 14),
-              ),
+              decoration: BoxDecoration(border: Border.all(width: 2)),
+              child: Center(child: Text(menuName)),
             ),
-
+            const SizedBox(height: 20),
+            Text(
+              "$menuName ราคา $menuPrice ฿",
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
             const Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () => Navigator.pushNamed(context, '/screen8'),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => Screen8Customize(
+                        menuName: menuName,
+                        basePrice: menuPrice,
+                      ),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.edit),
                 label: const Text("เลือกตัวเลือก (ไปปรับแต่ง)"),
               ),
@@ -532,7 +669,14 @@ class Screen7MenuDetail extends StatelessWidget {
 // หน้า 8: Customize
 // ------------------------------------------------------------------
 class Screen8Customize extends StatefulWidget {
-  const Screen8Customize({super.key});
+  final String menuName;
+  final int basePrice;
+
+  const Screen8Customize({
+    super.key,
+    required this.menuName,
+    required this.basePrice,
+  });
 
   @override
   State<Screen8Customize> createState() => _Screen8CustomizeState();
@@ -552,47 +696,46 @@ class _Screen8CustomizeState extends State<Screen8Customize> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const Text("เมนูที่ท่านเลือก", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              widget.menuName,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 20),
-            
-            _buildCheckbox("เผ็ดน้อย", _spicyLittle, (v) => setState(() => _spicyLittle = v!)),
-            _buildCheckbox("เผ็ดมาก", _spicyLot, (v) => setState(() => _spicyLot = v!)),
-            _buildCheckbox("เพิ่มข้าว", _addRice, (v) => setState(() => _addRice = v!)),
-            _buildCheckbox("ไม่เอาผัก", _noVeg, (v) => setState(() => _noVeg = v!)),
-            
+            _buildCheckbox("เผ็ดน้อย", _spicyLittle,
+                (v) => setState(() => _spicyLittle = v!)),
+            _buildCheckbox(
+                "เผ็ดมาก", _spicyLot, (v) => setState(() => _spicyLot = v!)),
+            _buildCheckbox("เพิ่มข้าว (+10฿)", _addRice,
+                (v) => setState(() => _addRice = v!)),
+            _buildCheckbox(
+                "ไม่เอาผัก", _noVeg, (v) => setState(() => _noVeg = v!)),
             const Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  List<String> details = [];
-                  if (_spicyLittle) details.add("เผ็ดน้อย");
-                  if (_spicyLot) details.add("เผ็ดมาก");
-                  if (_addRice) details.add("เพิ่มข้าว");
-                  if (_noVeg) details.add("ไม่เอาผัก");
-                  
-                  String detailString = details.isEmpty ? "-" : details.join(", ");
+                  List<String> options = [];
+                  int finalPrice = widget.basePrice;
 
-                  CartData.addItem("ไก่ทอด (ที่เลือก)", detailString);
-                  
-                  showDialog(
-                    context: context, 
-                    builder: (c) => AlertDialog(
-                      title: const Text("สำเร็จ"),
-                      content: const Text("เพิ่มเมนูลงตะกร้าแล้ว!"),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(c);
-                            Navigator.popUntil(context, ModalRoute.withName('/screen5'));
-                          }, 
-                          child: const Text("ตกลง")
-                        )
-                      ],
-                    )
+                  if (_spicyLittle) options.add("เผ็ดน้อย");
+                  if (_spicyLot) options.add("เผ็ดมาก");
+                  if (_addRice) {
+                    options.add("เพิ่มข้าว");
+                    finalPrice += 10;
+                  }
+                  if (_noVeg) options.add("ไม่เอาผัก");
+
+                  CartData.addItem(
+                    name: widget.menuName,
+                    price: finalPrice,
+                    options: options,
                   );
+
+                  Navigator.popUntil(context, ModalRoute.withName('/screen5'));
                 },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white),
                 child: const Text("เพิ่มลงตะกร้า"),
               ),
             )
@@ -603,17 +746,10 @@ class _Screen8CustomizeState extends State<Screen8Customize> {
   }
 
   Widget _buildCheckbox(String title, bool val, Function(bool?) onChanged) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(border: Border.all(), borderRadius: BorderRadius.circular(5)),
-      child: CheckboxListTile(
-        title: Text(title), 
-        value: val, 
-        onChanged: onChanged,
-        activeColor: Colors.black,
-        controlAffinity: ListTileControlAffinity.leading,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-      ),
+    return CheckboxListTile(
+      title: Text(title),
+      value: val,
+      onChanged: onChanged,
     );
   }
 }
@@ -637,9 +773,9 @@ class _ScreenCartListState extends State<ScreenCartList> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const Text("เมนูที่ท่านเลือก", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const Text("เมนูที่ท่านเลือก",
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            
             Expanded(
               child: Container(
                 padding: const EdgeInsets.all(10),
@@ -647,45 +783,50 @@ class _ScreenCartListState extends State<ScreenCartList> {
                   border: Border.all(width: 3),
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: CartData.items.isEmpty 
-                  ? const Center(child: Text("ยังไม่มีสินค้าในตะกร้า"))
-                  : ListView.builder(
-                      itemCount: CartData.items.length,
-                      itemBuilder: (context, index) {
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            border: Border.all(),
-                            borderRadius: BorderRadius.circular(5)
-                          ),
-                          child: ListTile(
-                            leading: const Icon(Icons.check_circle, color: Colors.green),
-                            title: Text(CartData.items[index]['name']!),
-                            subtitle: Text(CartData.items[index]['detail']!),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () {
-                                setState(() {
-                                  CartData.items.removeAt(index);
-                                });
-                              },
+                child: CartData.items.isEmpty
+                    ? const Center(child: Text("ยังไม่มีสินค้าในตะกร้า"))
+                    : ListView.builder(
+                        itemCount: CartData.items.length,
+                        itemBuilder: (context, index) {
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            decoration: BoxDecoration(
+                                border: Border.all(),
+                                borderRadius: BorderRadius.circular(5)),
+                            child: ListTile(
+                              title: Text(CartData.items[index]['name']),
+                              subtitle: Text(
+                                (CartData.items[index]['options'] as List)
+                                        .isEmpty
+                                    ? "ไม่มีตัวเลือก"
+                                    : (CartData.items[index]['options'] as List)
+                                        .join(", "),
+                              ),
+                              trailing:
+                                  Text("${CartData.items[index]['price']} ฿"),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
               ),
             ),
-            
+            Text(
+              "รวมทั้งหมด ${CartData.totalPrice()} ฿",
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: CartData.items.isEmpty ? null : () {
-                   Navigator.pushNamed(context, '/screen9');
-                },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+                onPressed: CartData.items.isEmpty
+                    ? null
+                    : () {
+                        Navigator.pushNamed(context, '/screen9');
+                      },
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white),
                 child: const Text("ยืนยันการสั่งซื้อ"),
               ),
             )
@@ -711,11 +852,15 @@ class Screen9OrderType extends StatelessWidget {
           width: 300,
           height: 400,
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(border: Border.all(width: 3), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(
+              border: Border.all(width: 3),
+              borderRadius: BorderRadius.circular(20)),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text("รับ Order\nแบบใด", textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+              const Text("รับ Order\nแบบใด",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
               const SizedBox(height: 40),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -749,16 +894,30 @@ class Screen10StoreQueue extends StatelessWidget {
     return Scaffold(
       body: Center(
         child: Container(
-          width: 300, height: 400,
-          decoration: BoxDecoration(border: Border.all(width: 3), borderRadius: BorderRadius.circular(20)),
+          width: 300,
+          height: 400,
+          decoration: BoxDecoration(
+            border: Border.all(width: 3),
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Text("ตอนนี้ท่านอยู่\nคิวที่ : XX", textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-              SizedBox(height: 20),
-              Icon(Icons.restaurant, size: 80),
-              SizedBox(height: 50),
-              Text("หากได้แล้ว : ติดต่อพนักงาน", style: TextStyle(fontWeight: FontWeight.bold))
+            children: [
+              const Text(
+                "ตอนนี้ท่านอยู่\nคิวที่ : XX",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 20),
+
+              // 👇 เปลี่ยนจาก Icons.restaurant เป็นโลโก้รูป
+              promKaiLogo(size: 80),
+
+              const SizedBox(height: 50),
+              const Text(
+                "หากได้แล้ว : ติดต่อพนักงาน",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ],
           ),
         ),
@@ -766,6 +925,7 @@ class Screen10StoreQueue extends StatelessWidget {
     );
   }
 }
+
 
 // ------------------------------------------------------------------
 // หน้า 11: Delivery Status
@@ -779,13 +939,17 @@ class Screen11DeliveryStatus extends StatelessWidget {
       appBar: AppBar(title: const Text("Delivery")),
       body: Center(
         child: Container(
-          width: 300, height: 500,
-          decoration: BoxDecoration(border: Border.all(width: 3), borderRadius: BorderRadius.circular(20)),
+          width: 300,
+          height: 500,
+          decoration: BoxDecoration(
+              border: Border.all(width: 3),
+              borderRadius: BorderRadius.circular(20)),
           child: Column(
             children: [
               const Spacer(),
               const Icon(Icons.motorcycle, size: 100),
-              const Text("โปรดรอสักครู่ อาหารกำลัง\nไป !! ...", textAlign: TextAlign.center),
+              const Text("โปรดรอสักครู่ อาหารกำลัง\nไป !! ...",
+                  textAlign: TextAlign.center),
               const Spacer(),
               Container(
                 margin: const EdgeInsets.all(20),
@@ -797,12 +961,17 @@ class Screen11DeliveryStatus extends StatelessWidget {
                     const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [Text("ชื่อ : นายสมชาย"), Text("เบอร์ : 09x-xxx-xxxx")],
+                      children: const [
+                        Text("ชื่อ : นายสมชาย"),
+                        Text("เบอร์ : 09x-xxx-xxxx")
+                      ],
                     )
                   ],
                 ),
               ),
-              ElevatedButton(onPressed: () => Navigator.pushNamed(context, '/screen14'), child: const Text("Chat Rider")),
+              ElevatedButton(
+                  onPressed: () => Navigator.pushNamed(context, '/screen14'),
+                  child: const Text("Chat Rider")),
               const SizedBox(height: 20),
             ],
           ),
@@ -828,7 +997,9 @@ class Screen12Notification extends StatelessWidget {
           decoration: BoxDecoration(border: Border.all(width: 2)),
           child: ListView(
             children: const [
-              ListTile(title: Text("Notification"), subtitle: Divider(thickness: 2, color: Colors.black)),
+              ListTile(
+                  title: Text("Notification"),
+                  subtitle: Divider(thickness: 2, color: Colors.black)),
               ListTile(title: Text("ท่านได้รับอาหารแล้ว")),
               Divider(),
               ListTile(title: Text("โปรโมชั่นใหม่มาแล้ว")),
@@ -859,18 +1030,21 @@ class _Screen13PaymentState extends State<Screen13Payment> {
       appBar: AppBar(title: const Text("ชำระเงิน")),
       body: Center(
         child: Container(
-          width: 300, height: 520,
+          width: 300,
+          height: 520,
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(border: Border.all(width: 3), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(
+              border: Border.all(width: 3),
+              borderRadius: BorderRadius.circular(20)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("ช่องทางการชำระเงิน", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              const Text("ช่องทางการชำระเงิน",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
               const SizedBox(height: 30),
-              
               RadioListTile<int>(
                 title: const Text("PromptPay", style: TextStyle(fontSize: 18)),
-                value: 1, 
+                value: 1,
                 groupValue: _selectedPaymentMethod,
                 onChanged: (value) {
                   setState(() {
@@ -880,7 +1054,6 @@ class _Screen13PaymentState extends State<Screen13Payment> {
                 activeColor: Colors.black,
                 contentPadding: EdgeInsets.zero,
               ),
-
               if (_selectedPaymentMethod == 1)
                 Container(
                   margin: const EdgeInsets.only(left: 35, top: 10, bottom: 20),
@@ -888,13 +1061,21 @@ class _Screen13PaymentState extends State<Screen13Payment> {
                   decoration: BoxDecoration(border: Border.all()),
                   child: Row(
                     children: [
-                      Container(width: 50, height: 50, color: Colors.black12, child: const Center(child: Text("QR"))),
+                      Container(
+                          width: 50,
+                          height: 50,
+                          color: Colors.black12,
+                          child: const Center(child: Text("QR"))),
                       const SizedBox(width: 10),
-                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [Text("เบอร์ : 09x-xx"), Text("ชื่อ : นายสมดี")])
+                      Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text("เบอร์ : 09x-xx"),
+                            Text("ชื่อ : นายสมดี")
+                          ])
                     ],
                   ),
                 ),
-
               RadioListTile<int>(
                 title: const Text("จ่ายเงินสด", style: TextStyle(fontSize: 18)),
                 value: 2,
@@ -907,15 +1088,16 @@ class _Screen13PaymentState extends State<Screen13Payment> {
                 activeColor: Colors.black,
                 contentPadding: EdgeInsets.zero,
               ),
-              
               const Spacer(),
               Center(
                 child: ElevatedButton(
                   onPressed: () {
-                     CartData.clear();
-                     Navigator.pushNamed(context, '/screen11');
+                    CartData.clear();
+                    Navigator.pushNamed(context, '/screen11');
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white),
                   child: const Text("ยืนยัน"),
                 ),
               )
@@ -946,8 +1128,9 @@ class Screen14Chat extends StatelessWidget {
               child: Stack(
                 children: const [
                   Positioned(
-                    left: 10, top: 50,
-                    child: Chip(label: Text("อาหารมาก")),
+                    left: 10,
+                    top: 50,
+                    child: Chip(label: Text("กำลังไปจ๊ะ")),
                   )
                 ],
               ),
@@ -955,9 +1138,14 @@ class Screen14Chat extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(20.0),
-            child: TextField(decoration: InputDecoration(suffixIcon: const Icon(Icons.send), hintText: "พิมพ์ข้อความ...")),
+            child: TextField(
+                decoration: InputDecoration(
+                    suffixIcon: const Icon(Icons.send),
+                    hintText: "พิมพ์ข้อความ...")),
           ),
-          ElevatedButton(onPressed: () => Navigator.pushNamed(context, '/screen15'), child: const Text("รับของแล้ว (ไปรีวิว)"))
+          ElevatedButton(
+              onPressed: () => Navigator.pushNamed(context, '/screen15'),
+              child: const Text("รับของแล้ว (ไปรีวิว)"))
         ],
       ),
     );
@@ -982,13 +1170,19 @@ class _Screen15ReviewState extends State<Screen15Review> {
     return Scaffold(
       body: Center(
         child: Container(
-          width: 300, height: 500,
+          width: 300,
+          height: 500,
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(border: Border.all(width: 3), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(
+              border: Border.all(width: 3),
+              borderRadius: BorderRadius.circular(20)),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const CircleAvatar(radius: 30, backgroundColor: Colors.white, child: Icon(Icons.circle_outlined, size: 50)),
+              const CircleAvatar(
+                  radius: 30,
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.circle_outlined, size: 50)),
               const SizedBox(height: 30),
               Container(
                 padding: const EdgeInsets.all(20),
@@ -1023,7 +1217,8 @@ class _Screen15ReviewState extends State<Screen15Review> {
               const TextField(decoration: InputDecoration(hintText: "COMMENT")),
               const SizedBox(height: 30),
               ElevatedButton(
-                onPressed: () => Navigator.pushNamedAndRemoveUntil(context, '/screen5', (route) => false),
+                onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                    context, '/screen5', (route) => false),
                 child: const Text("ส่งความเห็น"),
               )
             ],
@@ -1033,3 +1228,4 @@ class _Screen15ReviewState extends State<Screen15Review> {
     );
   }
 }
+
