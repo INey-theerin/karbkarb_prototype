@@ -1,9 +1,4 @@
 import 'package:flutter/material.dart';
-import 'proto.dart';
-
-void main() {
-  runApp(const ProtoApp());
-}
 
 void main() {
   runApp(const PromKaiApp());
@@ -1233,6 +1228,3 @@ class _Screen15ReviewState extends State<Screen15Review> {
     );
   }
 }
-// ------------------------------------------------------------------
-// ฟังก์ชันโลโก้ร้าน
-// ------------------------------------------------------------------
